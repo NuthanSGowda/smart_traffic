@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junction console</title>
+<style>
+:root{
+  --bg:#e4e6e3; --panel:#f4f5f2; --ink:#1b2226; --muted:#5c686e; --rule:#c8ccc7;
+  --red:#c8362b; --amber:#d99a00; --green:#23854a; --blue:#2c5dbf; --cab:#0c0d0e;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 20px;background:var(--ink);color:#eef0ec}
+header h1{font-size:17px;font-weight:600;margin:0;letter-spacing:.01em}
+header .sp{flex:1}
+select,input,button,textarea{font:inherit;color:inherit}
+select,input[type=number]{background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:5px 8px}
+header select{background:#2a3338;border-color:#3d484e;color:#eef0ec}
+button{background:var(--panel);border:1px solid #9aa29d;border-radius:3px;padding:6px 12px;cursor:pointer}
+button:hover{background:#fff}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.danger{background:var(--red);border-color:var(--red);color:#fff}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:3px 0 0 3px;margin:0}.seg button:last-child{border-radius:0 3px 3px 0}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:#3d484e;color:#eef0ec}
+.pill.ok{background:var(--green)}.pill.bad{background:var(--red)}.pill.warn{background:var(--amber);color:#1b2226}
+main{display:grid;gap:0 28px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding:8px 20px 40px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+section{padding:16px 0 18px;border-top:1px solid var(--rule)}
+section:first-child{border-top:0}
+h2{font-size:14px;margin:0 0 10px;font-weight:600}
+h2 small{font-weight:400;color:var(--muted);margin-left:8px}
+.muted{color:var(--muted)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.videobox{position:relative;background:#000;border-radius:4px;overflow:hidden;line-height:0}
+.videobox img{width:100%;display:block;min-height:180px}
+.videobox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px;margin:0}
+.metrics div{border-left:3px solid var(--rule);padding-left:9px}
+.metrics dt{font-size:12px;color:var(--muted)}.metrics dd{margin:0;font-size:22px;font-weight:600}
+.metrics dd small{font-size:12px;font-weight:400;color:var(--muted)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--rule)}th{font-weight:500;color:var(--muted);font-size:12px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;color:#fff;background:var(--green)}
+.chip.MODERATE,.chip.RUSH_HOUR{background:var(--amber);color:#1b2226}.chip.HEAVY,.chip.INCIDENT,.chip.ROAD_BLOCK{background:var(--red)}.chip.EMERGENCY{background:#8a3fa0}.chip.CAMERA_FAILURE{background:#666}
+ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:3px 0;border-bottom:1px dotted var(--rule)}
+.cabinet{background:var(--cab);padding:12px;border-radius:6px;box-shadow:0 0 0 3px #2a2d2f inset}
+.cabinet canvas{width:100%;display:block;image-rendering:pixelated}
+.signalrow{display:flex;gap:18px;align-items:center;margin-top:14px}
+.lamp{display:flex;flex-direction:column;gap:5px;background:var(--cab);padding:8px;border-radius:8px}
+.lamp i{width:22px;height:22px;border-radius:50%;background:#2b2e30;display:block}
+.lamp i.r.on{background:#ff3b30;box-shadow:0 0 10px #ff3b30}.lamp i.y.on{background:#ffb800;box-shadow:0 0 10px #ffb800}.lamp i.g.on{background:#25d366;box-shadow:0 0 10px #25d366}
+#warn .w{background:#fff3cd;border-left:4px solid var(--amber);padding:8px 12px;margin:0 0 8px;border-radius:0 3px 3px 0}
+.big{font-size:44px;font-weight:600;line-height:1}
+svg text{font:11px var(--font);fill:var(--ink)}
+#cfg{width:100%;height:340px;font:12px/1.4 Consolas,"Cascadia Mono",monospace;background:#fbfbfa;border:1px solid var(--rule);padding:8px}
+.err{color:var(--red);white-space:pre-wrap}.okmsg{color:var(--green)}
+label{display:inline-flex;gap:6px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Junction console</h1>
+  <select id="jsel" aria-label="Junction"></select>
+  <span id="health" class="pill">connecting</span>
+  <span id="pred" class="pill"></span>
+  <span id="authpill" class="pill" title=""></span>
+  <span class="sp"></span>
+  <span class="muted" style="color:#b9c2c7">Board language</span>
+  <span class="seg" role="group" aria-label="Board language"><button id="l-en">English</button><button id="l-kn">ಕನ್ನಡ</button></span>
+</header>
+
+<main>
+<div>
+  <section>
+    <h2>Live view <small id="vsub"></small></h2>
+    <div id="warn"></div>
+    <div class="videobox"><img id="video" alt="Live camera with tracked vehicles"><canvas id="ov" hidden></canvas></div>
+    <div class="row" style="margin-top:10px">
+      <button id="e-roi">Draw zone</button>
+      <button id="e-stop">Draw stop line</button>
+      <button id="e-cal">Measure distance</button>
+      <button id="e-cal4" title="Most accurate: click the 4 corners of a rectangle of known size on the road">Calibrate (4 points)</button>
+      <button id="e-done" hidden>Finish zone</button>
+      <button id="e-cancel" hidden>Cancel</button>
+      <span id="etip" class="muted"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Traffic now <small id="scen-line"></small></h2>
+    <dl class="metrics" id="metrics"></dl>
+    <p class="muted" id="reasons" style="margin:12px 0 0"></p>
+  </section>
+
+  <section>
+    <h2>Forecast <small id="fsrc"></small></h2>
+    <table><thead><tr><th>In</th><th>Density (PCU)</th><th>Speed (km/h)</th><th>Level</th></tr></thead><tbody id="fc"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Why the signal timing looks like this</h2>
+    <ul class="plain" id="why"></ul>
+    <h2 style="margin-top:16px">Signal log</h2>
+    <ul class="plain muted" id="slog"></ul>
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>Route board <small id="bsub"></small></h2>
+    <div class="cabinet"><canvas id="board" width="768" height="384"></canvas></div>
+    <div class="signalrow">
+      <div class="lamp" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+      <div><div class="big" id="timer">--</div><div class="muted" id="sigtxt"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Signal control</h2>
+    <div class="row">
+      <button id="o-green">Main road green</button><button id="o-red">Main road red</button><button id="o-end">Skip to yellow</button>
+      <label>hold <select id="o-dur"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="120">2 min</option><option value="300">5 min</option></select></label>
+      <label title="Off = the running green is cut short at once (yellow and all-red still follow)"><input type="checkbox" id="o-min"> wait for minimum green</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>Main green time <input id="o-set" type="number" min="5" max="120" value="20" style="width:64px"> s</label>
+      <button id="o-apply">Fix this time</button>
+      <button id="o-resume" class="primary">Resume auto</button>
+    </div>
+    <p id="ostate" style="margin:8px 0 0"></p>
+    <p class="muted" id="dev" style="margin:4px 0 0"></p>
+    <h2 style="margin-top:14px">Recent operator actions</h2>
+    <ul class="plain muted" id="audit"><li>none yet</li></ul>
+  </section>
+
+  <section>
+    <h2>Neighbours and events</h2>
+    <svg id="net" viewBox="0 0 420 240" width="100%" role="img" aria-label="Junction network"></svg>
+    <div class="row" style="margin-top:8px">
+      <select id="n-node" aria-label="Junction"></select>
+      <select id="n-scen" aria-label="Scenario"></select>
+      <button id="n-set">Set</button><button id="n-clear">Clear</button>
+    </div>
+    <div class="row" style="margin-top:10px" id="blocks"></div>
+    <div class="row" style="margin-top:10px"><button id="emg">Ambulance approaching this junction</button></div>
+  </section>
+
+  <section id="simsec" hidden>
+    <h2>Simulator <small>only while the source type is "sim"</small></h2>
+    <div class="row">
+      <label>Demand <input id="s-dem" type="range" min="0" max="2500" step="50" value="900"> <b id="s-val">900</b> veh/h</label>
+      <button id="s-amb">Send ambulance</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<main style="grid-template-columns:1fr">
+  <section>
+    <h2>Configuration <small>junctions, roads, signals, boards, video sources</small></h2>
+    <div id="cfgroot"><p class="muted">Loading configuration...</p></div>
+  </section>
+</main>
+
+<script src="/static/config_editor.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const NAMES={FREE_FLOW:"Free flow",MODERATE:"Moderate",RUSH_HOUR:"Rush hour",HEAVY:"Heavy congestion",INCIDENT:"Incident",ROAD_BLOCK:"Road block",EMERGENCY:"Emergency",CAMERA_FAILURE:"Camera failure"};
+let S=null,JID=null,built=false,mode=null,pts=[],snap=null,CFG=null;
+
+async function api(path,method="GET",body,retry=true){
+  const key=sessionStorage.getItem("opkey")||"";
+  const r=await fetch(path,{method,headers:{"Content-Type":"application/json","X-Operator-Key":key},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&retry){const k=prompt("Operator key (TRAFFIC_OPERATOR_KEY on the server):");if(k){sessionStorage.setItem("opkey",k);return api(path,method,body,false)}}
+  const t=await r.text(); let j; try{j=JSON.parse(t)}catch{j=t}
+  if(!r.ok){const e=new Error(typeof j.detail==='string'?j.detail:(j.detail&&j.detail.errors?'the configuration has problems':t));e.detail=j.detail;throw e} return j;
+}
+const act=async(fn)=>{try{await fn()}catch(e){alert(e.message)}};
+const f1=(v,d=1)=>v==null?"-":Number(v).toFixed(d);
+
+/* ---------- websocket ---------- */
+function connect(){
+  const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onmessage=e=>{S=JSON.parse(e.data); render()};
+  ws.onclose=()=>{$("#health").textContent="reconnecting";$("#health").className="pill bad";setTimeout(connect,1500)};
+}
+
+/* ---------- build controls once ---------- */
+function build(){
+  const ids=Object.keys(S.junctions); JID=JID||ids[0];
+  $("#jsel").innerHTML=ids.map(i=>`<option value="${i}">${i} - ${S.junctions[i].name}</option>`).join("");
+  $("#jsel").onchange=e=>{JID=e.target.value;setVideo()};
+  $("#n-node").innerHTML=S.network.nodes.map(n=>`<option value="${n.id}">${n.id}${n.virtual?"":" (this junction)"}</option>`).join("");
+  $("#n-scen").innerHTML=S.scenarios.map(s=>`<option value="${s}">${NAMES[s]}</option>`).join("");
+  $("#blocks").innerHTML=S.network.roads.map(r=>`<label><input type="checkbox" data-road="${r.id}"> Block ${r.name||r.id} (${r.from}-${r.to})</label>`).join("");
+  document.querySelectorAll("[data-road]").forEach(c=>c.onchange=()=>act(()=>api(`/api/network/roads/${c.dataset.road}/block`,"POST",{blocked:c.checked})));
+  $("#n-set").onclick=()=>act(()=>api(`/api/network/${$("#n-node").value}/scenario`,"POST",{scenario:$("#n-scen").value}));
+  $("#n-clear").onclick=()=>act(()=>api(`/api/network/${$("#n-node").value}/scenario`,"POST",{scenario:null}));
+  const ov=(action,extra={})=>act(async()=>{await api(`/api/junctions/${JID}/signal/override`,"POST",{action,duration:+$("#o-dur").value,respect_min_green:$("#o-min").checked,...extra});$("#ostate").textContent="Command sent..."});
+  $("#o-green").onclick=()=>ov("FORCE_GREEN"); $("#o-red").onclick=()=>ov("FORCE_RED"); $("#o-end").onclick=()=>ov("FORCE_YELLOW");
+  $("#o-apply").onclick=()=>ov("SET_DURATION",{duration:+$("#o-set").value});
+  $("#o-resume").onclick=()=>act(()=>api(`/api/junctions/${JID}/signal/resume`,"POST"));
+  $("#emg").onclick=()=>act(()=>api(`/api/junctions/${JID}/emergency`,"POST",{active:!S.junctions[JID].emergency}));
+  $("#s-dem").oninput=e=>{$("#s-val").textContent=e.target.value};
+  $("#s-dem").onchange=e=>act(()=>api(`/api/junctions/${JID}/sim`,"POST",{demand_vph:+e.target.value}));
+  $("#s-amb").onclick=()=>act(()=>api(`/api/junctions/${JID}/sim`,"POST",{ambulance:true}));
+  ["en","kn"].forEach(l=>$("#l-"+l).onclick=()=>act(()=>api(`/api/boards/${S.junctions[JID].board.board_id}/language`,"POST",{language:l})));
+  $("#e-roi").onclick=()=>startEdit("roi"); $("#e-stop").onclick=()=>startEdit("stop"); $("#e-cal").onclick=()=>startEdit("cal"); $("#e-cal4").onclick=()=>startEdit("cal4");
+  $("#e-cancel").onclick=stopEdit; $("#e-done").onclick=finishRoi;
+  setVideo(); built=true;
+}
+function setVideo(){ $("#video").src=`/video_feed/${JID}`; }
+/* ---------- render ---------- */
+function render(){
+  if(!built){build()}
+  const j=S.junctions[JID]; if(!j) return;
+  const h=$("#health"); h.textContent=j.health.toLowerCase(); h.className="pill "+(j.health==="STREAMING"?"ok":j.health==="ERROR"?"bad":"warn");
+  if(j.error){h.title=j.error}
+  $("#pred").textContent="forecast: "+S.predictor;
+  const dt=j.detector, dev=dt&&dt.model!=="simulator"?` | ${dt.model} on ${dt.device==="cpu"?"CPU":(dt.gpu||dt.device)}${dt.half?" fp16":""}, imgsz ${dt.imgsz}`+(dt.infer_ms?`, ${dt.infer_ms.toFixed(0)} ms/frame`:""):"";
+  $("#vsub").textContent=`${j.source} source, ${j.fps} fps analysed`+dev+(j.skipped_frames?`, ${j.skipped_frames} frames skipped`:"")+(j.error?" - "+j.error:"");
+  $("#warn").innerHTML=(j.error?[j.error]:[]).concat(j.warnings||[]).map(w=>`<div class="w">${w}</div>`).join("");
+  const m=j.metrics||{}, inst=j.instant||{};
+  const cell=(l,v,u="")=>`<div><dt>${l}</dt><dd>${v}${u?` <small>${u}</small>`:""}</dd></div>`;
+  $("#metrics").innerHTML=cell("Vehicles in zone",f1(m.count,0))+cell("Density","%s".replace("%s",f1(m.density)),"PCU")+cell("Average speed",f1(m.avg_speed,0),"km/h")
+   +cell("Occupancy",f1(m.occupancy,0),"%")+cell("Time in zone",f1(m.avg_dwell,0),"s")+cell("Queue",f1(m.queue_veh,0),f1(m.queue_m,0)+" m")
+   +cell("Stopped",f1(m.stopped,0))+cell("Arrivals / departures",f1(m.arrival_rate,0)+" / "+f1(m.departure_rate,0),"per min");
+  const sc=j.scenario;
+  if(sc){$("#scen-line").innerHTML=`<span class="chip ${sc.scenario}">${NAMES[sc.scenario]}</span> ${sc.source.toLowerCase()}, severity ${sc.severity}/5`+(sc.overlays.length?", "+sc.overlays.map(o=>NAMES[o]).join(", ").toLowerCase()+" window":"")+(sc.needs_confirmation?" - please confirm on site":"");
+        $("#reasons").textContent=sc.reasons.join(" | ")}
+  const fc=j.forecast;
+  $("#fsrc").textContent=fc?fc.source:"collecting the first minutes of data";
+  $("#fc").innerHTML=fc?["5m","15m","30m"].filter(k=>fc[k]).map(k=>`<tr><td>${k.replace("m"," min")}</td><td>${f1(fc[k].density)}</td><td>${f1(fc[k].speed,0)}</td><td><span class="chip ${fc[k].level}">${NAMES[fc[k].level]}</span></td></tr>`).join(""):"";
+  const d=j.decision;
+  $("#why").innerHTML=d?`<li><b>Main green target ${j.signal.target_green}s</b> (allowed ${j.signal.green_limits[0]}-${j.signal.green_limits[1]}s), latest recommendation ${d.green}s</li>`+d.reasons.map(r=>`<li>${r}</li>`).join("")+`<li class="muted">downstream severity ${d.downstream_severity} of 5</li>`:"<li class='muted'>waiting for first decision</li>";
+  $("#slog").innerHTML=j.signal.log.map(x=>`<li>${new Date(x.t*1000).toLocaleTimeString()} - ${x.msg}</li>`).join("")||"<li>no changes yet</li>";
+  // signal
+  const sg=j.signal, lamp=document.querySelectorAll(".lamp i");
+  lamp[0].className="r"+(sg.aspect==="RED"?" on":""); lamp[1].className="y"+(sg.aspect==="YELLOW"?" on":""); lamp[2].className="g"+(sg.aspect==="GREEN"?" on":"");
+  $("#timer").textContent=sg.remaining==null?"--":Math.round(sg.remaining);
+  $("#sigtxt").textContent=`main road ${sg.aspect.toLowerCase()}, ${sg.phase.toLowerCase().replace("_"," ")}, mode ${sg.mode.toLowerCase()}`+(sg.remaining==null?" (held, no fixed end)":"");
+  $("#ostate").textContent=sg.status||"Automatic control"; $("#ostate").className=sg.status?"":"muted";
+  const dv=j.device; $("#dev").textContent=`Field controller ${dv.device_id||"-"} (${dv.protocol}): `+(dv.online?"online":"OFFLINE")+(dv.device_mode?`, ${String(dv.device_mode).toLowerCase()}`:"")+(dv.fault?", FAULT reported":"")+(dv.note?" - "+dv.note:"");
+  $("#dev").style.color=dv.online?"":"var(--red)";
+  $("#emg").className=j.emergency?"danger":""; $("#emg").textContent=j.emergency?"Emergency active - click to clear":"Ambulance approaching this junction";
+  $("#l-en").className=j.board&&j.board.language==="en"?"on":""; $("#l-kn").className=j.board&&j.board.language==="kn"?"on":"";
+  if(j.sim){$("#simsec").hidden=false; if(document.activeElement!==$("#s-dem")){$("#s-dem").value=j.sim.demand_vph;$("#s-val").textContent=Math.round(j.sim.demand_vph)}} else $("#simsec").hidden=true;
+  document.querySelectorAll("[data-road]").forEach(c=>c.checked=S.network.blocked.includes(c.dataset.road));
+  if(j.board){drawBoardFrame(j);$("#bsub").textContent=`${j.board.grid.w}x${j.board.grid.h} px, ${j.board.grid.w/32} x ${j.board.grid.h/16} P10 panels`}
+  drawNet(); if(mode) drawOverlay();
+}
+
+/* ---------- LED board: shows the SAME bitmap the ESP32 receives (server-rendered) + the overlay the ESP32 draws itself ---------- */
+/* overlay:begin */
+const DIG={"0":"01110 10001 10011 10101 11001 10001 01110","1":"00100 01100 00100 00100 00100 00100 01110","2":"01110 10001 00001 00010 00100 01000 11111",
+"3":"11110 00001 00001 01110 00001 00001 11110","4":"00010 00110 01010 10010 11111 00010 00010","5":"11111 10000 11110 00001 00001 10001 01110",
+"6":"00110 01000 10000 11110 10001 10001 01110","7":"11111 00001 00010 00100 01000 01000 01000","8":"01110 10001 10001 01110 10001 10001 01110",
+"9":"01110 10001 10001 01111 00001 00010 01100","-":"00000 00000 00000 11111 00000 00000 00000"};
+const ASPC=[[255,45,45],[255,176,0],[32,255,112]], LVL=[[50,50,50],[32,255,112],[255,176,0],[255,176,0],[255,45,45]], OFF=[0,0,0];
+function composeOverlay(buf,W,H,o){
+  const tx=W-36,oy=H>64?Math.floor((H-64)/2):0,set=(x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<H){const i=(y*W+x)*3;buf[i]=c[0];buf[i+1]=c[1];buf[i+2]=c[2]}};
+  const asp=ASPC[o.aspect>2?0:o.aspect];
+  for(let x=tx+2;x<W-4;x++)for(let y=oy+2;y<oy+6;y++)set(x,y,asp);
+  const t=o.timerSec<0?"--":String(Math.min(99,o.timerSec)),s=3,tw=t.length*5*s+(t.length-1)*s,x0=tx+Math.floor((36-tw)/2),y0=oy+9;
+  [...t].forEach((d,n)=>DIG[d].split(" ").forEach((row,r)=>[...row].forEach((v,c)=>{if(v==="1")for(let dx=0;dx<s;dx++)for(let dy=0;dy<s;dy++)set(x0+n*6*s+c*s+dx,y0+r*s+dy,asp)})));
+  const lit=o.emergency?(o.blink?4:0):o.level, lc=o.emergency?[255,85,255]:LVL[Math.min(o.level,4)];
+  for(let k=0;k<4;k++)for(let dx=0;dx<7;dx++)for(let dy=0;dy<6;dy++)set(tx+2+k*8+dx,oy+37+dy,k<lit?lc:OFF);   // unlit segments are true black: a monochrome board must show them as off
+  const cd=o.clockMin<0?["-","-","-","-"]:(()=>{const h=Math.floor(o.clockMin/60)%24,m=o.clockMin%60;return [Math.floor(h/10),h%10,Math.floor(m/10),m%10].map(String)})();
+  const cx=tx+5,cy=oy+50,POS=[0,6,14,20],white=[255,255,255];
+  cd.forEach((d,i)=>DIG[d].split(" ").forEach((row,r)=>[...row].forEach((v,c)=>{if(v==="1")set(cx+POS[i]+c,cy+r,white)})));
+  set(cx+12,cy+2,white);set(cx+12,cy+4,white);
+}
+/* overlay:end */
+let frameVer=null,frameData=null,frameLoading=false;
+function loadFrame(j){
+  if(frameLoading||j.frame_ver===frameVer) return; frameLoading=true;
+  const im=new Image(); im.onload=()=>{const c=document.createElement("canvas");c.width=im.width;c.height=im.height;const g=c.getContext("2d");g.drawImage(im,0,0);
+    frameData={w:im.width,h:im.height,px:g.getImageData(0,0,im.width,im.height).data};frameVer=j.frame_ver;frameLoading=false;};
+  im.onerror=()=>{frameLoading=false}; im.src=`/api/boards/${j.board.board_id}/frame.png?v=${j.frame_ver}`;
+}
+function drawBoardFrame(j){
+  const b=j.board,cv=$("#board"),g=cv.getContext("2d"),cell=6;
+  cv.width=b.grid.w*cell; cv.height=b.grid.h*cell;
+  if(j.frame_error||!frameData){
+    g.fillStyle="#050505";g.fillRect(0,0,cv.width,cv.height);g.fillStyle="#ffb000";g.font="22px sans-serif";
+    (j.frame_error?("Board bitmap unavailable: "+j.frame_error):"rendering board...").match(/.{1,46}(\s|$)/g).forEach((t,i)=>g.fillText(t,16,40+i*28));
+    if(j.frame_ver!==null) loadFrame(j); return;
+  }
+  loadFrame(j);
+  const W=frameData.w,H=frameData.h,buf=new Uint8ClampedArray(W*H*3);
+  for(let i=0;i<W*H;i++){buf[i*3]=frameData.px[i*4];buf[i*3+1]=frameData.px[i*4+1];buf[i*3+2]=frameData.px[i*4+2]}
+  composeOverlay(buf,W,H,{timerSec:b.timer==null?-1:b.timer,aspect:{RED:0,YELLOW:1,GREEN:2}[b.signal]??0,level:b.level||0,emergency:!!b.emergency,
+    clockMin:b.clock_min==null?-1:b.clock_min,blink:Math.floor(Date.now()/500)%2===0});
+  g.fillStyle="#050505";g.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*3,on=buf[i]|buf[i+1]|buf[i+2];
+    g.fillStyle=on?`rgb(${buf[i]},${buf[i+1]},${buf[i+2]})`:"#151515";g.beginPath();g.arc(x*cell+cell/2,y*cell+cell/2,cell*.38,0,7);g.fill();}
+}
+
+/* ---------- network diagram ---------- */
+function drawNet(){
+  const N=S.network.nodes; if(!N.length) return;
+  const lat=N.map(n=>n.lat),lon=N.map(n=>n.lon), x0=Math.min(...lon),x1=Math.max(...lon),y0=Math.min(...lat),y1=Math.max(...lat);
+  const P=n=>[30+(n.lon-x0)/((x1-x0)||1)*360, 210-(n.lat-y0)/((y1-y0)||1)*180], byId=Object.fromEntries(N.map(n=>[n.id,n]));
+  let s="";
+  S.network.roads.forEach(r=>{const a=P(byId[r.from]),b=P(byId[r.to]),bl=S.network.blocked.includes(r.id);
+    s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${bl?"#c8362b":"#9aa29d"}" stroke-width="${bl?4:3}" ${bl?'stroke-dasharray="6 4"':""}/>`;});
+  N.forEach(n=>{const [x,y]=P(n),st=S.network.states[n.id]||{scenario:"FREE_FLOW"};
+    const fill={FREE_FLOW:"#23854a",MODERATE:"#d99a00",RUSH_HOUR:"#d99a00",HEAVY:"#c8362b",INCIDENT:"#c8362b",ROAD_BLOCK:"#7a1b14",EMERGENCY:"#8a3fa0",CAMERA_FAILURE:"#777"}[st.scenario];
+    s+=`<g style="cursor:pointer" onclick="document.getElementById('n-node').value='${n.id}'"><circle cx="${x}" cy="${y}" r="${n.virtual?11:15}" fill="${fill}" stroke="#1b2226" stroke-width="${n.virtual?1:3}"/><text x="${x}" y="${y+4}" text-anchor="middle" style="fill:#fff;font-weight:600">${n.id}</text></g>`;});
+  $("#net").innerHTML=s;
+}
+
+/* ---------- zone / stop line / distance editor ---------- */
+function startEdit(m){
+  mode=m; pts=[]; const j=S.junctions[JID];
+  snap=new Image(); snap.onload=()=>{ $("#video").src=snap.src; sizeOverlay(); drawOverlay(); };
+  snap.onerror=()=>{alert("No frame yet - wait for the camera to start.");stopEdit()};
+  snap.src=`/api/junctions/${JID}/snapshot.jpg?`+Date.now();
+  $("#ov").hidden=false; $("#e-cancel").hidden=false; $("#e-done").hidden=m!=="roi";
+  $("#etip").textContent={roi:"Click the corners of the road area to process, then Finish zone.",stop:"Click the two ends of the stop line.",cal:"Click two points a known distance apart (e.g. lane width or a road marking).",cal4:"Click the 4 corners of a rectangle of known size on the road surface: far-left, far-right, near-right, near-left (e.g. a lane x two dashed-line periods)."}[m];
+}
+function stopEdit(){const was=mode;mode=null;pts=[];$("#ov").hidden=true;$("#e-cancel").hidden=true;$("#e-done").hidden=true;$("#etip").textContent="";setVideo();if(was&&window.CE)window.CE.refresh()}
+function sizeOverlay(){const o=$("#ov");o.width=snap.naturalWidth;o.height=snap.naturalHeight}
+function drawOverlay(){
+  if(!snap||!snap.naturalWidth) return; const o=$("#ov"),c=o.getContext("2d"),j=S.junctions[JID],[cw,ch]=j.roi.coordinate_space,kx=snap.naturalWidth/cw,ky=snap.naturalHeight/ch;
+  c.clearRect(0,0,o.width,o.height); c.lineWidth=Math.max(2,o.width/500);
+  const poly=(mode==="roi")?pts:j.roi.polygon.map(p=>[p[0]*kx,p[1]*ky]);
+  c.strokeStyle="#ffc800";c.beginPath();poly.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(mode!=="roi"&&poly.length)c.closePath();c.stroke();
+  const sl=(mode==="stop"||mode==="cal"||mode==="cal4")?pts:[[j.stop_line.p1[0]*kx,j.stop_line.p1[1]*ky],[j.stop_line.p2[0]*kx,j.stop_line.p2[1]*ky]];
+  c.strokeStyle=mode==="cal"?"#3fd0ff":"#fff";c.beginPath();sl.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+  c.fillStyle="#f33";pts.forEach(p=>{c.beginPath();c.arc(p[0],p[1],Math.max(4,o.width/250),0,7);c.fill()});
+}
+$("#ov").addEventListener("click",e=>{
+  if(!mode) return; const o=$("#ov"),r=o.getBoundingClientRect();
+  pts.push([(e.clientX-r.left)/r.width*o.width,(e.clientY-r.top)/r.height*o.height]); drawOverlay();
+  if(mode==="stop"&&pts.length===2) act(finishStop);
+  if(mode==="cal"&&pts.length===2) act(finishCal);
+  if(mode==="cal4"&&pts.length===4) act(finishCal4);
+});
+const rnd=p=>p.map(v=>Math.round(v));
+async function finishRoi(){
+  if(pts.length<3) return alert("Need at least 3 points");
+  const j=S.junctions[JID],[cw,ch]=j.roi.coordinate_space,nw=snap.naturalWidth,nh=snap.naturalHeight,kx=nw/cw,ky=nh/ch;
+  await act(()=>api(`/api/junctions/${JID}/vision`,"PATCH",{
+    roi:{polygon:pts.map(rnd),coordinate_space:[nw,nh]},
+    stop_line:{p1:rnd([j.stop_line.p1[0]*kx,j.stop_line.p1[1]*ky]),p2:rnd([j.stop_line.p2[0]*kx,j.stop_line.p2[1]*ky])},
+    calibration:{...j.calibration,meters_per_pixel:j.calibration.meters_per_pixel*cw/nw,image_points:[],world_points_m:[]}}));
+  stopEdit();
+}
+async function finishStop(){
+  const j=S.junctions[JID],[cw,ch]=j.roi.coordinate_space,kx=cw/snap.naturalWidth,ky=ch/snap.naturalHeight;
+  await api(`/api/junctions/${JID}/vision`,"PATCH",{stop_line:{p1:rnd([pts[0][0]*kx,pts[0][1]*ky]),p2:rnd([pts[1][0]*kx,pts[1][1]*ky])}});stopEdit();
+}
+async function finishCal(){
+  const m=parseFloat(prompt("Real distance between the two points, in metres?")); if(!(m>0)){stopEdit();return}
+  const j=S.junctions[JID],[cw]=j.roi.coordinate_space,pxs=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])*cw/snap.naturalWidth;
+  await api(`/api/junctions/${JID}/vision`,"PATCH",{calibration:{...j.calibration,meters_per_pixel:m/pxs,image_points:[],world_points_m:[]}});stopEdit();
+}
+async function pollAudit(){try{
+  const a=await api("/api/audit?n=8"); $("#audit").innerHTML=a.length?a.map(x=>`<li>${new Date(x.ts*1000).toLocaleTimeString()} - ${x.action} <span class="muted">(${x.detail}, from ${x.actor})</span></li>`).join(""):"<li>none yet</li>";
+  const au=await api("/api/auth"); const p=$("#authpill"); p.textContent=au.required?"operator key on":"open access"; p.className="pill "+(au.required?"ok":"warn");
+  p.title=au.required?"Changes need the operator key":"Anyone who can reach this page can change the signals. Set TRAFFIC_OPERATOR_KEY."}catch(e){}}
+pollAudit(); setInterval(pollAudit,5000);
+async function finishCal4(){
+  const w=parseFloat(prompt("Width of the rectangle (left to right), metres?")),l=parseFloat(prompt("Length of the rectangle (along the road), metres?"));
+  if(!(w>0&&l>0)){stopEdit();return}
+  const j=S.junctions[JID],[cw,ch]=j.roi.coordinate_space,kx=cw/snap.naturalWidth,ky=ch/snap.naturalHeight;
+  await api(`/api/junctions/${JID}/calibrate`,"POST",{image_points:pts.map(p=>[p[0]*kx,p[1]*ky]),width_m:w,length_m:l});stopEdit();
+}
+window.CE=ConfigEditor.mount($("#cfgroot"),{
+  api:{schema:()=>api("/api/config/schema"),config:()=>api("/api/config"),validate:c=>api("/api/config/validate","POST",c),
+       save:async c=>{try{await api("/api/config","PUT",c)}catch(e){const x=new Error(e.message);x.errors=e.detail&&e.detail.errors;throw x}},
+       backups:()=>api("/api/config/backups"),backup:n=>api("/api/config/backups/"+n),restore:n=>api("/api/config/restore/"+n,"POST")},
+  onApplied:()=>{built=false},
+  gotoLive:(id,m)=>{JID=id;$("#jsel").value=id;setVideo();$("#video").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>startEdit(m),500)}});
+connect();
+</script>
+</body>
+</html>

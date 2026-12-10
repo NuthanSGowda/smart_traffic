@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "settings": {
+    "decision_interval_s": 5.0,
+    "rush_hours": [
+      [
+        "08:00",
+        "10:30"
+      ],
+      [
+        "17:00",
+        "20:00"
+      ]
+    ],
+    "holidays": [],
+    "alt_route_threshold_s": 60.0,
+    "class_weights": {
+      "car": 1.0,
+      "motorcycle": 0.5,
+      "bicycle": 0.3,
+      "bus": 3.0,
+      "truck": 3.0,
+      "ambulance": 1.0,
+      "fire_truck": 3.0,
+      "police": 1.0
+    },
+    "emergency_classes": [
+      "ambulance",
+      "fire_truck",
+      "police"
+    ],
+    "dwell_short_stop_s": 3.0,
+    "dwell_long_s": 30.0,
+    "dwell_very_long_s": 60.0,
+    "font_en": "",
+    "font_kn": ""
+  },
+  "junctions": [
+    {
+      "id": "J0",
+      "name": "Junction 0 (previous)",
+      "lat": 12.98,
+      "lon": 77.593,
+      "virtual": true,
+      "source": {
+        "type": "sim",
+        "path": "",
+        "url": "",
+        "loop": true,
+        "drop_frames": false
+      },
+      "processing": {
+        "model": "yolov8x.pt",
+        "imgsz": 640,
+        "conf": 0.3,
+        "max_fps": 15.0,
+        "device": "auto",
+        "half": true,
+        "iou": 0.6,
+        "require_gpu": true,
+        "tracker": "bytetrack.yaml"
+      },
+      "roi": {
+        "polygon": [],
+        "coordinate_space": [
+          1280,
+          720
+        ]
+      },
+      "stop_line": {
+        "p1": [
+          0.0,
+          0.0
+        ],
+        "p2": [
+          1.0,
+          0.0
+        ]
+      },
+      "calibration": {
+        "meters_per_pixel": 0.08,
+        "image_points": [],
+        "world_points_m": []
+      },
+      "thresholds": {
+        "moderate_density": 5.0,
+        "heavy_density": 12.0,
+        "moderate_queue": 3,
+        "heavy_queue": 7,
+        "heavy_speed_kmh": 8.0,
+        "stopped_incident": 3,
+        "incident_persist_s": 45.0,
+        "queue_speed_kmh": 5.0,
+        "stop_speed_kmh": 2.0,
+        "headway_s": 2.2
+      },
+      "approach": null,
+      "signal": null,
+      "controller": {
+        "device_id": "",
+        "protocol": "sim",
+        "mqtt_host": "localhost",
+        "mqtt_port": 1883,
+        "mqtt_user": "",
+        "mqtt_password": "",
+        "http_host": "192.168.4.1",
+        "http_port": 80
+      },
+      "route_board": null
+    },
+    {
+      "id": "J1",
+      "name": "Junction 1 (this junction)",
+      "lat": 12.9716,
+      "lon": 77.5946,
+      "virtual": false,
+      "source": {
+        "type": "file",
+        "path": "videos/traffic.mp4",
+        "url": "rtsp://user:pass@192.168.1.10:554/stream1",
+        "loop": true,
+        "drop_frames": false
+      },
+      "processing": {
+        "model": "yolov8x.pt",
+        "imgsz": 640,
+        "conf": 0.3,
+        "max_fps": 15.0,
+        "device": "auto",
+        "half": true,
+        "iou": 0.6,
+        "require_gpu": true,
+        "tracker": "bytetrack.yaml"
+      },
+      "roi": {
+        "polygon": [
+          [
+            427.0,
+            1065.0
+          ],
+          [
+            819.0,
+            547.0
+          ],
+          [
+            1153.0,
+            545.0
+          ],
+          [
+            1340.0,
+            1070.0
+          ],
+          [
+            429.0,
+            1061.0
+          ]
+        ],
+        "coordinate_space": [
+          1920,
+          1080
+        ]
+      },
+      "stop_line": {
+        "p1": [
+          488.0,
+          927.0
+        ],
+        "p2": [
+          1323.0,
+          924.0
+        ]
+      },
+      "calibration": {
+        "meters_per_pixel": 0.05333333333333334,
+        "image_points": [],
+        "world_points_m": []
+      },
+      "thresholds": {
+        "moderate_density": 5.0,
+        "heavy_density": 12.0,
+        "moderate_queue": 3,
+        "heavy_queue": 7,
+        "heavy_speed_kmh": 8.0,
+        "stopped_incident": 3,
+        "incident_persist_s": 45.0,
+        "queue_speed_kmh": 5.0,
+        "stop_speed_kmh": 2.0,
+        "headway_s": 2.2
+      },
+      "approach": {
+        "id": "MAIN",
+        "name": "Main road (incoming)",
+        "exits": [
+          {
+            "road_id": "R_J1_J2",
+            "direction": "STRAIGHT",
+            "turn_share": 0.6
+          },
+          {
+            "road_id": "R_J1_J3",
+            "direction": "RIGHT",
+            "turn_share": 0.4
+          }
+        ],
+        "upstream": [
+          "J0"
+        ]
+      },
+      "signal": {
+        "main_group": "MAIN",
+        "saturation_vph": 1800.0,
+        "cross_saturation_vph": 1700.0,
+        "cross_demand_vph": null,
+        "cross_demand_rush_vph": null,
+        "phases": [
+          {
+            "id": "P1",
+            "name": "MAIN_GREEN",
+            "groups_green": [
+              "MAIN"
+            ],
+            "green_min": 10,
+            "green_max": 45,
+            "default_green": 20,
+            "yellow": 4,
+            "all_red": 2,
+            "adaptive": true
+          },
+          {
+            "id": "P2",
+            "name": "CROSS_GREEN",
+            "groups_green": [
+              "CROSS"
+            ],
+            "green_min": 8,
+            "green_max": 25,
+            "default_green": 15,
+            "yellow": 4,
+            "all_red": 2,
+            "adaptive": true
+          }
+        ],
+        "conflicts": [
+          [
+            "MAIN",
+            "CROSS"
+          ]
+        ]
+      },
+      "controller": {
+        "device_id": "ESP32-J1",
+        "protocol": "http",
+        "mqtt_host": "localhost",
+        "mqtt_port": 1883,
+        "mqtt_user": "",
+        "mqtt_password": "",
+        "http_host": "192.168.0.147",
+        "http_port": 80
+      },
+      "route_board": {
+        "id": "RB_J1",
+        "language": "en",
+        "panels_cols": 3,
+        "panels_rows": 4,
+        "panel_px": [
+          32,
+          16
+        ],
+        "routes": [
+          {
+            "road_id": "R_J1_J2",
+            "display_name": "Majestic",
+            "display_name_kn": "ಮೆಜೆಸ್ಟಿಕ್",
+            "direction": "STRAIGHT",
+            "destination": "J4"
+          },
+          {
+            "road_id": "R_J1_J3",
+            "display_name": "Brigade",
+            "display_name_kn": "ಬ್ರಿಗೇಡ್ ರಸ್ತೆ",
+            "direction": "RIGHT",
+            "destination": "J4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "J2",
+      "name": "Junction 2 (next, straight)",
+      "lat": 12.977,
+      "lon": 77.572,
+      "virtual": true,
+      "source": {
+        "type": "sim",
+        "path": "",
+        "url": "",
+        "loop": true,
+        "drop_frames": false
+      },
+      "processing": {
+        "model": "yolov8x.pt",
+        "imgsz": 640,
+        "conf": 0.3,
+        "max_fps": 15.0,
+        "device": "auto",
+        "half": true,
+        "iou": 0.6,
+        "require_gpu": true,
+        "tracker": "bytetrack.yaml"
+      },
+      "roi": {
+        "polygon": [],
+        "coordinate_space": [
+          1280,
+          720
+        ]
+      },
+      "stop_line": {
+        "p1": [
+          0.0,
+          0.0
+        ],
+        "p2": [
+          1.0,
+          0.0
+        ]
+      },
+      "calibration": {
+        "meters_per_pixel": 0.08,
+        "image_points": [],
+        "world_points_m": []
+      },
+      "thresholds": {
+        "moderate_density": 5.0,
+        "heavy_density": 12.0,
+        "moderate_queue": 3,
+        "heavy_queue": 7,
+        "heavy_speed_kmh": 8.0,
+        "stopped_incident": 3,
+        "incident_persist_s": 45.0,
+        "queue_speed_kmh": 5.0,
+        "stop_speed_kmh": 2.0,
+        "headway_s": 2.2
+      },
+      "approach": null,
+      "signal": null,
+      "controller": {
+        "device_id": "",
+        "protocol": "sim",
+        "mqtt_host": "localhost",
+        "mqtt_port": 1883,
+        "mqtt_user": "",
+        "mqtt_password": "",
+        "http_host": "192.168.4.1",
+        "http_port": 80
+      },
+      "route_board": null
+    },
+    {
+      "id": "J3",
+      "name": "Junction 3 (next, right)",
+      "lat": 12.969,
+      "lon": 77.607,
+      "virtual": true,
+      "source": {
+        "type": "sim",
+        "path": "",
+        "url": "",
+        "loop": true,
+        "drop_frames": false
+      },
+      "processing": {
+        "model": "yolov8x.pt",
+        "imgsz": 640,
+        "conf": 0.3,
+        "max_fps": 15.0,
+        "device": "auto",
+        "half": true,
+        "iou": 0.6,
+        "require_gpu": true,
+        "tracker": "bytetrack.yaml"
+      },
+      "roi": {
+        "polygon": [],
+        "coordinate_space": [
+          1280,
+          720
+        ]
+      },
+      "stop_line": {
+        "p1": [
+          0.0,
+          0.0
+        ],
+        "p2": [
+          1.0,
+          0.0
+        ]
+      },
+      "calibration": {
+        "meters_per_pixel": 0.08,
+        "image_points": [],
+        "world_points_m": []
+      },
+      "thresholds": {
+        "moderate_density": 5.0,
+        "heavy_density": 12.0,
+        "moderate_queue": 3,
+        "heavy_queue": 7,
+        "heavy_speed_kmh": 8.0,
+        "stopped_incident": 3,
+        "incident_persist_s": 45.0,
+        "queue_speed_kmh": 5.0,
+        "stop_speed_kmh": 2.0,
+        "headway_s": 2.2
+      },
+      "approach": null,
+      "signal": null,
+      "controller": {
+        "device_id": "",
+        "protocol": "sim",
+        "mqtt_host": "localhost",
+        "mqtt_port": 1883,
+        "mqtt_user": "",
+        "mqtt_password": "",
+        "http_host": "192.168.4.1",
+        "http_port": 80
+      },
+      "route_board": null
+    },
+    {
+      "id": "J4",
+      "name": "Junction 4 (rejoin)",
+      "lat": 12.985,
+      "lon": 77.6,
+      "virtual": true,
+      "source": {
+        "type": "sim",
+        "path": "",
+        "url": "",
+        "loop": true,
+        "drop_frames": false
+      },
+      "processing": {
+        "model": "yolov8x.pt",
+        "imgsz": 640,
+        "conf": 0.3,
+        "max_fps": 15.0,
+        "device": "auto",
+        "half": true,
+        "iou": 0.6,
+        "require_gpu": true,
+        "tracker": "bytetrack.yaml"
+      },
+      "roi": {
+        "polygon": [],
+        "coordinate_space": [
+          1280,
+          720
+        ]
+      },
+      "stop_line": {
+        "p1": [
+          0.0,
+          0.0
+        ],
+        "p2": [
+          1.0,
+          0.0
+        ]
+      },
+      "calibration": {
+        "meters_per_pixel": 0.08,
+        "image_points": [],
+        "world_points_m": []
+      },
+      "thresholds": {
+        "moderate_density": 5.0,
+        "heavy_density": 12.0,
+        "moderate_queue": 3,
+        "heavy_queue": 7,
+        "heavy_speed_kmh": 8.0,
+        "stopped_incident": 3,
+        "incident_persist_s": 45.0,
+        "queue_speed_kmh": 5.0,
+        "stop_speed_kmh": 2.0,
+        "headway_s": 2.2
+      },
+      "approach": null,
+      "signal": null,
+      "controller": {
+        "device_id": "",
+        "protocol": "sim",
+        "mqtt_host": "localhost",
+        "mqtt_port": 1883,
+        "mqtt_user": "",
+        "mqtt_password": "",
+        "http_host": "192.168.4.1",
+        "http_port": 80
+      },
+      "route_board": null
+    }
+  ],
+  "roads": [
+    {
+      "id": "R_J0_J1",
+      "name": "Approach road",
+      "from": "J0",
+      "to": "J1",
+      "two_way": true,
+      "distance_m": 800.0,
+      "speed_limit_kmh": 40.0,
+      "lanes": 2
+    },
+    {
+      "id": "R_J1_J2",
+      "name": "MG Road",
+      "from": "J1",
+      "to": "J2",
+      "two_way": true,
+      "distance_m": 1200.0,
+      "speed_limit_kmh": 40.0,
+      "lanes": 3
+    },
+    {
+      "id": "R_J1_J3",
+      "name": "Brigade Road",
+      "from": "J1",
+      "to": "J3",
+      "two_way": true,
+      "distance_m": 900.0,
+      "speed_limit_kmh": 40.0,
+      "lanes": 2
+    },
+    {
+      "id": "R_J2_J4",
+      "name": "Cunningham Road",
+      "from": "J2",
+      "to": "J4",
+      "two_way": true,
+      "distance_m": 700.0,
+      "speed_limit_kmh": 40.0,
+      "lanes": 2
+    },
+    {
+      "id": "R_J3_J4",
+      "name": "Cross link",
+      "from": "J3",
+      "to": "J4",
+      "two_way": true,
+      "distance_m": 800.0,
+      "speed_limit_kmh": 40.0,
+      "lanes": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "J0",
+      "to": "J1",
+      "road_id": "R_J0_J1"
+    },
+    {
+      "from": "J1",
+      "to": "J0",
+      "road_id": "R_J0_J1"
+    },
+    {
+      "from": "J1",
+      "to": "J2",
+      "road_id": "R_J1_J2"
+    },
+    {
+      "from": "J2",
+      "to": "J1",
+      "road_id": "R_J1_J2"
+    },
+    {
+      "from": "J1",
+      "to": "J3",
+      "road_id": "R_J1_J3"
+    },
+    {
+      "from": "J3",
+      "to": "J1",
+      "road_id": "R_J1_J3"
+    },
+    {
+      "from": "J2",
+      "to": "J4",
+      "road_id": "R_J2_J4"
+    },
+    {
+      "from": "J4",
+      "to": "J2",
+      "road_id": "R_J2_J4"
+    },
+    {
+      "from": "J3",
+      "to": "J4",
+      "road_id": "R_J3_J4"
+    },
+    {
+      "from": "J4",
+      "to": "J3",
+      "road_id": "R_J3_J4"
+    }
+  ]
+}

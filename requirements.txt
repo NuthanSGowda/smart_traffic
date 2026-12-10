@@ -1,0 +1,19 @@
+# --- core (needed for simulation mode) ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+numpy
+opencv-python
+pandas
+scikit-learn
+Pillow            # board bitmap rendering
+uharfbuzz         # Kannada shaping when Pillow has no libraqm (typical on Windows)
+freetype-py
+joblib
+# --- real video + YOLO (install CUDA torch FIRST, see README) ---
+ultralytics
+# --- optional: ESP32 over MQTT ---
+paho-mqtt
+# --- dev ---
+pytest
+httpx
